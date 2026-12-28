@@ -10,3 +10,5 @@ thumbs.db
 old/*
 *.pptx
 .venv/
+/data/
+/features/

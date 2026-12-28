@@ -1,0 +1,94 @@
+diff --git a/src/noise_robust_asr/intermediate_feat_extract/whisper_feat_extracrt/tests/test_audio.py b/src/noise_robust_asr/intermediate_feat_extract/whisper_feat_extracrt/tests/test_audio.py
+index ad6a6da..ed07df6 100644
+--- a/src/noise_robust_asr/intermediate_feat_extract/whisper_feat_extracrt/tests/test_audio.py
++++ b/src/noise_robust_asr/intermediate_feat_extract/whisper_feat_extracrt/tests/test_audio.py
+@@ -2,7 +2,7 @@ import os.path
+ 
+ import numpy as np
+ 
+-from whisper.audio import load_audio, log_mel_spectrogram, SAMPLE_RATE
++from AML_project_whisper.third_party.whisper_at.src.noise_robust_asr.intermediate_feat_extract.whisper_feat_extracrt.whisper.audio import load_audio, log_mel_spectrogram, SAMPLE_RATE
+ 
+ 
+ def test_audio():
+diff --git a/src/noise_robust_asr/intermediate_feat_extract/whisper_feat_extracrt/tests/test_normalizer.py b/src/noise_robust_asr/intermediate_feat_extract/whisper_feat_extracrt/tests/test_normalizer.py
+index 3785e6c..503ca17 100644
+--- a/src/noise_robust_asr/intermediate_feat_extract/whisper_feat_extracrt/tests/test_normalizer.py
++++ b/src/noise_robust_asr/intermediate_feat_extract/whisper_feat_extracrt/tests/test_normalizer.py
+@@ -1,7 +1,7 @@
+ import pytest
+ 
+-from whisper.normalizers import EnglishTextNormalizer
+-from whisper.normalizers.english import EnglishNumberNormalizer, EnglishSpellingNormalizer
++from AML_project_whisper.third_party.whisper_at.src.noise_robust_asr.intermediate_feat_extract.whisper_feat_extracrt.whisper.normalizers import EnglishTextNormalizer
++from AML_project_whisper.third_party.whisper_at.src.noise_robust_asr.intermediate_feat_extract.whisper_feat_extracrt.whisper.normalizers.english import EnglishNumberNormalizer, EnglishSpellingNormalizer
+ 
+ 
+ @pytest.mark.parametrize("std", [EnglishNumberNormalizer(), EnglishTextNormalizer()])
+diff --git a/src/noise_robust_asr/intermediate_feat_extract/whisper_feat_extracrt/tests/test_tokenizer.py b/src/noise_robust_asr/intermediate_feat_extract/whisper_feat_extracrt/tests/test_tokenizer.py
+index f4cd80b..02912b9 100644
+--- a/src/noise_robust_asr/intermediate_feat_extract/whisper_feat_extracrt/tests/test_tokenizer.py
++++ b/src/noise_robust_asr/intermediate_feat_extract/whisper_feat_extracrt/tests/test_tokenizer.py
+@@ -1,4 +1,4 @@
+-from whisper.tokenizer import get_tokenizer
++from AML_project_whisper.third_party.whisper_at.src.noise_robust_asr.intermediate_feat_extract.whisper_feat_extracrt.whisper.tokenizer import get_tokenizer
+ 
+ 
+ def test_tokenizer():
+diff --git a/src/noise_robust_asr/intermediate_feat_extract/whisper_feat_extracrt/tests/test_transcribe.py b/src/noise_robust_asr/intermediate_feat_extract/whisper_feat_extracrt/tests/test_transcribe.py
+index f5d66c3..c8e14e4 100644
+--- a/src/noise_robust_asr/intermediate_feat_extract/whisper_feat_extracrt/tests/test_transcribe.py
++++ b/src/noise_robust_asr/intermediate_feat_extract/whisper_feat_extracrt/tests/test_transcribe.py
+@@ -3,7 +3,7 @@ import os
+ import pytest
+ import torch
+ 
+-import whisper
++import AML_project_whisper.third_party.whisper_at.src.noise_robust_asr.intermediate_feat_extract.whisper_feat_extracrt.whisper as whisper
+ 
+ 
+ @pytest.mark.parametrize("model_name", whisper.available_models())
+diff --git a/src/whisper_at_train/run.py b/src/whisper_at_train/run.py
+index a94561e..e493fbc 100644
+--- a/src/whisper_at_train/run.py
++++ b/src/whisper_at_train/run.py
+@@ -17,10 +17,10 @@ import torch
+ from torch.utils.data import WeightedRandomSampler
+ basepath = os.path.dirname(os.path.dirname(sys.path[0]))
+ sys.path.append(basepath)
+-import dataloader_feat as dataloader
++import AML_project_whisper.third_party.whisper_at.src.whisper_at_train.dataloader_feat as dataloader
+ import numpy as np
+-from traintest import train, validate
+-from models import TLTR
++from AML_project_whisper.third_party.whisper_at.src.whisper_at_train.traintest import train, validate
++from AML_project_whisper.third_party.whisper_at.src.whisper_at_train.models import TLTR
+ 
+ print("I am process %s, running on %s: starting (%s)" % (os.getpid(), os.uname()[1], time.asctime()))
+ 
+diff --git a/src/whisper_at_train/traintest.py b/src/whisper_at_train/traintest.py
+index 987cf65..a9e9c32 100644
+--- a/src/whisper_at_train/traintest.py
++++ b/src/whisper_at_train/traintest.py
+@@ -9,7 +9,7 @@ import sys
+ import os
+ import datetime
+ sys.path.append(os.path.dirname(os.path.dirname(sys.path[0])))
+-from utilities import *
++from AML_project_whisper.third_party.whisper_at.src.whisper_at_train.utilities import *
+ import time
+ import torch
+ from torch import nn
+diff --git a/src/whisper_at_train/utilities/compute_mAP.py b/src/whisper_at_train/utilities/compute_mAP.py
+index 98b5174..1cf0302 100644
+--- a/src/whisper_at_train/utilities/compute_mAP.py
++++ b/src/whisper_at_train/utilities/compute_mAP.py
+@@ -7,7 +7,7 @@
+ 
+ # compute mAP on whisper-at
+ 
+-from stats import *
++from AML_project_whisper.third_party.whisper_at.src.whisper_at_train.utilities.stats import *
+ 
+ mdl_size_list = [
+ 'tiny_low_False',
