@@ -11,3 +11,5 @@ soundfile
 jiwer
 openai-whisper
 transformers
+ffmpeg-python==0.2.0
+editdistance

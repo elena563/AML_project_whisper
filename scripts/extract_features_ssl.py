@@ -23,11 +23,13 @@ MODEL_IDS = {
     "wav2vec-base": "facebook/wav2vec2-base-960h",
     "wav2vec-robust-large": "facebook/wav2vec2-large-robust-ft-swbd-300h",
     "hubert-large": "facebook/hubert-large-ls960-ft",
+    "hubert-xlarge": "facebook/hubert-xlarge-ls960-ft",
 }
 MODEL_SPECS = {
     "wav2vec-base": (12, 768),
     "wav2vec-robust-large": (24, 1024),
     "hubert-large": (24, 1024),
+    "hubert-xlarge": (48, 1280),
 }
 
 
