@@ -44,9 +44,15 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--model",
-        choices=("tiny.en", "base.en", "small.en"),
+        choices=("tiny.en", "base.en", "small.en", "large-v1"),
         default="tiny.en",
         help="Whisper model to load (default: tiny.en)",
+    )
+    parser.add_argument(
+        "--device",
+        choices=("cpu", "cuda"),
+        default="cpu",
+        help="Device for feature extraction (default: cpu)",
     )
     parser.add_argument(
         "--checkpoint",
@@ -156,6 +162,12 @@ def extract_one(
     )
 
 
+def resolve_device(device_name: str) -> torch.device:
+    if device_name == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("--device cuda requested, but CUDA is not available")
+    return torch.device(device_name)
+
+
 def input_signature(audio_dir: Path, paths: list[Path]) -> list[dict[str, Any]]:
     signature = []
     for path in paths:
@@ -209,7 +221,21 @@ def open_memmaps(
     if run_path.exists():
         with run_path.open("r", encoding="utf-8") as stream:
             run_info = json.load(stream)
-        if run_info.get("config") != run_config:
+        existing_config = run_info.get("config")
+        if not isinstance(existing_config, dict):
+            raise RuntimeError(f"Existing run at {output_dir} has invalid config")
+        existing_device = run_info.get(
+            "device", existing_config.get("device", "cpu")
+        )
+        requested_device = run_config["device"]
+        if existing_device != requested_device:
+            raise RuntimeError(
+                f"Cannot resume {output_dir}: run device is "
+                f"{existing_device!r}, requested device is {requested_device!r}"
+            )
+        normalized_config = dict(existing_config)
+        normalized_config.setdefault("device", "cpu")
+        if normalized_config != run_config:
             raise RuntimeError(
                 f"Existing run at {output_dir} has a different model, input "
                 "file set, or target shape. Choose another --output-dir to "
@@ -232,6 +258,10 @@ def open_memmaps(
             raise RuntimeError(
                 f"Existing memmaps at {output_dir} do not match run metadata"
             )
+        if "device" not in run_info or "device" not in existing_config:
+            run_info["device"] = requested_device
+            run_info["config"] = normalized_config
+            atomic_write_json(run_path, run_info)
         return features, progress, run_info
 
     if output_dir.exists() and any(output_dir.iterdir()):
@@ -257,6 +287,7 @@ def open_memmaps(
 
     run_info = {
         "config": run_config,
+        "device": run_config["device"],
         "whisper_version": whisper.__version__,
         "whisper_file": whisper.__file__,
         "shape": [len(paths), *expected_feature_shape],
@@ -296,18 +327,25 @@ def open_memmaps(
     return features, progress, run_info
 
 
-def load_model(model_name: str, checkpoint: Path | None) -> whisper.Whisper:
+def load_model(
+    model_name: str,
+    checkpoint: Path | None,
+    device: torch.device,
+) -> whisper.Whisper:
     source = str(checkpoint) if checkpoint is not None else model_name
     if checkpoint is not None and not checkpoint.is_file():
         raise FileNotFoundError(f"Checkpoint not found: {checkpoint}")
-    logging.info("Loading Whisper %s on CPU", source)
+    logging.info("Loading Whisper %s on %s", source, device)
     try:
-        model = whisper.load_model(source, device=torch.device("cpu"))
-    except (OSError, RuntimeError, urllib.error.URLError):
+        model = whisper.load_model(source, device=device)
+    except (OSError, RuntimeError):
         if checkpoint is None:
             logging.error(
-                "The fork's model URL/download failed. Check the network or "
-                "use --checkpoint with a compatible local .pt file."
+                "Failed to load Whisper %s on %s. Check model availability, "
+                "network access, GPU memory, or use --checkpoint with a "
+                "compatible local .pt file.",
+                source,
+                device,
             )
         raise
     model.eval()
@@ -324,10 +362,12 @@ def main() -> int:
         format="%(asctime)s %(levelname)s %(message)s",
         datefmt="%H:%M:%S",
     )
+    device = resolve_device(args.device)
     logging.info(
         "Whisper version=%s file=%s", whisper.__version__, whisper.__file__
     )
-    torch.set_num_threads(6)
+    if device.type == "cpu":
+        torch.set_num_threads(6)
     audio_dir = resolve_audio_dir(args.audio_dir)
     paths = list_audio_files(audio_dir, args.limit)
     source_signature = input_signature(audio_dir, paths)
@@ -352,6 +392,7 @@ def main() -> int:
         "audio_dir": str(audio_dir),
         "inputs": source_signature,
         "target_steps": args.target_steps,
+        "device": device.type,
     }
 
     if args.output_dir is None:
@@ -364,7 +405,7 @@ def main() -> int:
             output_dir = REPO_ROOT / output_dir
     output_dir = output_dir.resolve()
 
-    model = load_model(model_name, checkpoint)
+    model = load_model(model_name, checkpoint, device)
     logging.info(
         "Model layers=%d, representation dimension=%d; clips=%d; target steps=%d",
         model.dims.n_audio_layer,
