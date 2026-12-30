@@ -32,7 +32,7 @@ from prepare_data import mix_audio, resample_noise
 
 
 SAMPLE_RATE = 16_000
-EXPECTED_CLIPS = 5
+EXPECTED_CLIPS = 40
 EXPECTED_CLASSES = tuple(range(50))
 EXPECTED_SNRS = (-10.0, 20.0)
 CSV_FIELDS = (
