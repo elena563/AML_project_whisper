@@ -18,7 +18,7 @@ The project addresses two questions:
    different SNRs?
 
 The reproduction is intentionally smaller than the paper. AudioSet, Whisper
-fine-tuning, and the full LibriSpeech evaluation are out of scope. Whisper
+fine-tuning, and the full Librispeech evaluation are out of scope. Whisper
 `large-v1` is planned for ESC-50 probing and noise-robust WER, not fine-tuning.
 Large feature extraction and WER evaluation can run with `--device cuda`.
 
@@ -27,9 +27,9 @@ Large feature extraction and WER evaluation can run with `--device cuda`.
 | Experiment | Data | Models | Output tables |
 |---|---|---|---|
 | ESC-50 probing and classification | All 2000 ESC-50 clips, 5-fold CV | Whisper `tiny.en`, `base.en`, `small.en`, `large-v1`; comparison `wav2vec2-base-960h`, `wav2vec2-large-robust-ft-swbd-300h`, `hubert-large-ls960-ft`, `hubert-xlarge` (`hubert-xlarge-ls960-ft`) | `probing_layers.csv`, `heads_esc50.csv`, `per_class_f1.csv` |
-| Noise-robust WER | 5 LibriSpeech `test-clean` clips, clean + 50 ESC-50 noise classes at SNR -10 and +20 dB (250 mixes per SNR) | Whisper models including planned `large-v1`, plus CTC comparison models: wav2vec2 Base, wav2vec2 robust Large, HuBERT-Large and `hubert-xlarge` | `wer_noise.csv` |
+| Noise-robust WER | 5 Librispeech `test-clean` clips, clean + 50 ESC-50 noise classes at SNR -10 and +20 dB (250 mixes per SNR) | Whisper models including planned `large-v1`, plus CTC comparison models: wav2vec2 Base, wav2vec2 robust Large, HuBERT-Large and `hubert-xlarge` | `wer_noise.csv` |
 
-The LibriSpeech subset uses 5 clips instead of the upstream 40 to fit the CPU
+The Librispeech subset uses 5 clips instead of the upstream 40 to fit the CPU
 budget. Mixed audio is generated on the fly from the recorded seed and
 manifest; only manifests and result tables are stored in `results/`.
 
@@ -48,7 +48,7 @@ results/       manifests and result tables
 Install dependencies and place the datasets under `data/`:
 
 - ESC-50 in `data/ESC-50-master/` (`audio/` and `meta/esc50.csv`);
-- LibriSpeech `test-clean` in `data/LibriSpeech/test-clean/`.
+- Librispeech `test-clean` in `data/Librispeech/test-clean/`.
 
 ```powershell
 pip install -r requirements.txt
@@ -119,5 +119,5 @@ and writes `results/wer_noise.csv` for the notebook to read.
   `wav2vec-base`, `wav2vec-robust-large`, `hubert-large`, and `hubert-xlarge`.
   All models share the same comparison, without size pairing;
   parameter counts are reported in tables.
-- WER: 5 LibriSpeech clips instead of 40, SNR -10 and +20 dB only.
+- WER: 5 Librispeech clips instead of 40, SNR -10 and +20 dB only.
 - AudioSet is not reproduced; its numbers are cited from the paper.
