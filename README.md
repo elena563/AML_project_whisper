@@ -19,7 +19,7 @@ The project addresses two questions:
 
 The reproduction is intentionally smaller than the paper. AudioSet, Whisper
 fine-tuning, and the full Librispeech evaluation are out of scope. Whisper
-`large-v1` is planned for ESC-50 probing and noise-robust WER, not fine-tuning.
+`large-v1` is planned for ESC-50 probing and noise-robust WER(word exact rate), not fine-tuning.
 Large feature extraction and WER evaluation can run with `--device cuda`.
 
 ## Experiments
