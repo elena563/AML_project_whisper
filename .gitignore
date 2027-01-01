@@ -12,3 +12,4 @@ old/*
 .venv/
 /data/
 /features/
+results/train_esc50_run.json

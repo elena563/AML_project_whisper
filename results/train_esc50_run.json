@@ -1,5 +1,5 @@
 {
-  "created_at": "2026-12-30T09:32:53.157475+00:00",
+  "created_at": "2027-01-01T22:53:11.228538+00:00",
   "task": "heads",
   "models_filter": [
     "base.en"
@@ -23,11 +23,11 @@
   "model_modes_trained": [
     {
       "model": "base.en",
-      "mode": "lw_tr_1_8"
+      "mode": "lw_down_tr_512_1_8"
     }
   ],
   "modes": [
-    "lw_tr_1_8"
+    "lw_down_tr_512_1_8"
   ],
   "loss": "ce",
   "device": "cpu",
@@ -41,9 +41,9 @@
     0.999
   ],
   "whisper_version": "20250625",
-  "whisper_file": "C:\\Users\\elena\\OneDrive\\Desktop\\UNI\\AML\\AML_project_whisper\\.venv\\Lib\\site-packages\\whisper\\__init__.py",
-  "metadata_file": "C:\\Users\\elena\\OneDrive\\Desktop\\UNI\\AML\\AML_project_whisper\\data\\ESC-50-master\\meta\\esc50.csv",
-  "numpy_version": "2.5.5",
-  "torch_version": "2.16.0+cpu",
-  "sklearn_version": "1.10.0"
+  "whisper_file": "B:\\AML_project_whisper\\.venv-dml\\lib\\site-packages\\whisper\\__init__.py",
+  "metadata_file": "B:\\AML_project_whisper\\data\\ESC-50-master\\meta\\esc50.csv",
+  "numpy_version": "2.2.6",
+  "torch_version": "2.4.1+cpu",
+  "sklearn_version": "1.7.2"
 }

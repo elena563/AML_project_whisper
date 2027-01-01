@@ -104,6 +104,11 @@ Per-fold metrics go to `results/heads_esc50.csv`; per-class F1 goes to
 `results/per_class_f1.csv`. Results are merged without removing rows for
 unprocessed models/modes, and `results/train_esc50_run.json` records the run
 configuration and Whisper version/path.
+On Windows, `train_esc50.py` also accepts `--device directml` for compatible
+AMD GPUs. Install `torch-directml` in a Python version supported by that
+package (Microsoft's setup currently uses Python 3.10), then run the training
+command with `--device directml`. DirectML operator support and performance can
+vary; the feature extraction scripts do not accept this device option.
 
 ### TLTR modes
 
