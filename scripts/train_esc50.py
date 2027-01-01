@@ -63,11 +63,11 @@ TLTR_MODE_PATTERNS = (
     re.compile(r"wa_down_tr_[1-9]\d*_[1-9]\d*"),
     re.compile(r"lw_tr_[1-9]\d*_[1-9]\d*"),
     re.compile(r"lw_double_direct_tr_[1-9]\d*_[1-9]\d*_[1-9]\d*"),
-    re.compile(r"lw_third_direct_tr_[1-9]\d*_[1-9]\d*_[1-9]\d*"),
+    re.compile(r"lw_triple_direct_tr_[1-9]\d*_[1-9]\d*_[1-9]\d*"),
     re.compile(r"lw_double_down_tr_[1-9]\d*_[1-9]\d*_[1-9]\d*_[1-9]\d*"),
-    re.compile(r"lw_third_down_tr_[1-9]\d*_[1-9]\d*_[1-9]\d*_[1-9]\d*_[1-9]\d*"),
+    re.compile(r"lw_triple_down_tr_[1-9]\d*_[1-9]\d*_[1-9]\d*_[1-9]\d*_[1-9]\d*"),
     re.compile(r"lw_double_intermediate_tr_[1-9]\d*_[1-9]\d*_[1-9]\d*_[1-9]\d*"),
-    re.compile(r"lw_third_intermediate_tr_[1-9]\d*_[1-9]\d*_[1-9]\d*_[1-9]\d*_[1-9]\d*"),
+    re.compile(r"lw_triple_intermediate_tr_[1-9]\d*_[1-9]\d*_[1-9]\d*_[1-9]\d*_[1-9]\d*"),
     re.compile(r"lw_down_tr_[1-9]\d*_[1-9]\d*_[1-9]\d*"),
 )
 

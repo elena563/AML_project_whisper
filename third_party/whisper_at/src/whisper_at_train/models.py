@@ -104,7 +104,7 @@ class TLTR(nn.Module):
             self.time_tr = ResidualAttentionBlock(self.inter_rep_dim, self.num_tatt_head)
             self.layer_tr = ResidualAttentionBlock(self.inter_rep_dim, self.num_latt_head)
             self.mlp_layer = nn.Sequential(nn.LayerNorm(self.inter_rep_dim), nn.Linear(self.inter_rep_dim, self.label_dim))
-        if 'lw_double_direct_tr' in mode or 'lw_third_direct_tr' in mode:
+        if 'lw_double_direct_tr' in mode or 'lw_triple_direct_tr' in mode:
             self.inter_rep_dim = int(mode.split('_')[-3])
             self.num_tatt_head = int(mode.split('_')[-2])
             self.num_latt_head = int(mode.split('_')[-1])
@@ -124,7 +124,7 @@ class TLTR(nn.Module):
             self.time_tr = ResidualAttentionBlock(self.final_rep_dim, self.num_tatt_head)
             self.layer_tr = ResidualAttentionBlock(self.final_rep_dim, self.num_latt_head)
             self.mlp_layer = nn.Sequential(nn.LayerNorm(self.final_rep_dim), nn.Linear(self.final_rep_dim, self.label_dim))
-        if 'lw_third_down_tr' in mode:
+        if 'lw_triple_down_tr' in mode:
             self.inter_rep_dim = int(mode.split('_')[-5])
             self.second_rep_dim = int(mode.split('_')[-4])
             self.final_rep_dim = int(mode.split('_')[-3])
@@ -149,7 +149,7 @@ class TLTR(nn.Module):
             self.time_tr2 = ResidualAttentionBlock(self.final_rep_dim, self.num_tatt_head)
             self.layer_tr = ResidualAttentionBlock(self.final_rep_dim, self.num_latt_head)
             self.mlp_layer = nn.Sequential(nn.LayerNorm(self.final_rep_dim), nn.Linear(self.final_rep_dim, self.label_dim))
-        if 'lw_third_intermediate_tr' in mode:
+        if 'lw_triple_intermediate_tr' in mode:
             self.inter_rep_dim = int(mode.split('_')[-5])
             self.second_rep_dim = int(mode.split('_')[-4])
             self.final_rep_dim = int(mode.split('_')[-3])
@@ -250,7 +250,7 @@ class TLTR(nn.Module):
             audio_rep = torch.mean(audio_rep, dim=1)  # [B, 1280]
             audio_rep = self.mlp_layer(audio_rep)
             return audio_rep
-        elif 'lw_double_direct_tr' in self.mode or 'lw_third_direct_tr' in self.mode:
+        elif 'lw_double_direct_tr' in self.mode or 'lw_triple_direct_tr' in self.mode:
             B = audio_rep.shape[0]
             audio_rep = self.down_layer(audio_rep)
             audio_rep = audio_rep.reshape(B*self.n_layer, audio_rep.shape[2], audio_rep.shape[3])
@@ -273,7 +273,7 @@ class TLTR(nn.Module):
             audio_rep = torch.mean(audio_rep, dim=1)
             audio_rep = self.mlp_layer(audio_rep)
             return audio_rep
-        elif 'lw_third_down_tr' in self.mode:
+        elif 'lw_triple_down_tr' in self.mode:
             B = audio_rep.shape[0]
             audio_rep = self.down_layer(audio_rep)
             audio_rep = self.down_layer2(audio_rep)
@@ -299,7 +299,7 @@ class TLTR(nn.Module):
             audio_rep = torch.mean(audio_rep, dim=1)
             audio_rep = self.mlp_layer(audio_rep)
             return audio_rep
-        elif 'lw_third_intermediate_tr' in self.mode:
+        elif 'lw_triple_intermediate_tr' in self.mode:
             B = audio_rep.shape[0]
             audio_rep = self.down_layer(audio_rep)
             audio_rep = audio_rep.reshape(B*self.n_layer, audio_rep.shape[2], audio_rep.shape[3])
