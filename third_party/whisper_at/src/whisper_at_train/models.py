@@ -104,6 +104,66 @@ class TLTR(nn.Module):
             self.time_tr = ResidualAttentionBlock(self.inter_rep_dim, self.num_tatt_head)
             self.layer_tr = ResidualAttentionBlock(self.inter_rep_dim, self.num_latt_head)
             self.mlp_layer = nn.Sequential(nn.LayerNorm(self.inter_rep_dim), nn.Linear(self.inter_rep_dim, self.label_dim))
+        if 'lw_double_direct_tr' in mode or 'lw_third_direct_tr' in mode:
+            self.inter_rep_dim = int(mode.split('_')[-3])
+            self.num_tatt_head = int(mode.split('_')[-2])
+            self.num_latt_head = int(mode.split('_')[-1])
+
+            self.down_layer = nn.Sequential(nn.LayerNorm(self.rep_dim), nn.Linear(self.rep_dim, self.inter_rep_dim))
+            self.time_tr = ResidualAttentionBlock(self.inter_rep_dim, self.num_tatt_head)
+            self.layer_tr = ResidualAttentionBlock(self.inter_rep_dim, self.num_latt_head)
+            self.mlp_layer = nn.Sequential(nn.LayerNorm(self.inter_rep_dim), nn.Linear(self.inter_rep_dim, self.label_dim))
+        if 'lw_double_down_tr' in mode:
+            self.inter_rep_dim = int(mode.split('_')[-4])
+            self.final_rep_dim = int(mode.split('_')[-3])
+            self.num_tatt_head = int(mode.split('_')[-2])
+            self.num_latt_head = int(mode.split('_')[-1])
+
+            self.down_layer = nn.Sequential(nn.LayerNorm(self.rep_dim), nn.Linear(self.rep_dim, self.inter_rep_dim))
+            self.down_layer2 = nn.Sequential(nn.LayerNorm(self.inter_rep_dim), nn.Linear(self.inter_rep_dim, self.final_rep_dim))
+            self.time_tr = ResidualAttentionBlock(self.final_rep_dim, self.num_tatt_head)
+            self.layer_tr = ResidualAttentionBlock(self.final_rep_dim, self.num_latt_head)
+            self.mlp_layer = nn.Sequential(nn.LayerNorm(self.final_rep_dim), nn.Linear(self.final_rep_dim, self.label_dim))
+        if 'lw_third_down_tr' in mode:
+            self.inter_rep_dim = int(mode.split('_')[-5])
+            self.second_rep_dim = int(mode.split('_')[-4])
+            self.final_rep_dim = int(mode.split('_')[-3])
+            self.num_tatt_head = int(mode.split('_')[-2])
+            self.num_latt_head = int(mode.split('_')[-1])
+
+            self.down_layer = nn.Sequential(nn.LayerNorm(self.rep_dim), nn.Linear(self.rep_dim, self.inter_rep_dim))
+            self.down_layer2 = nn.Sequential(nn.LayerNorm(self.inter_rep_dim), nn.Linear(self.inter_rep_dim, self.second_rep_dim))
+            self.down_layer3 = nn.Sequential(nn.LayerNorm(self.second_rep_dim), nn.Linear(self.second_rep_dim, self.final_rep_dim))
+            self.time_tr = ResidualAttentionBlock(self.final_rep_dim, self.num_tatt_head)
+            self.layer_tr = ResidualAttentionBlock(self.final_rep_dim, self.num_latt_head)
+            self.mlp_layer = nn.Sequential(nn.LayerNorm(self.final_rep_dim), nn.Linear(self.final_rep_dim, self.label_dim))
+        if 'lw_double_intermediate_tr' in mode:
+            self.inter_rep_dim = int(mode.split('_')[-4])
+            self.final_rep_dim = int(mode.split('_')[-3])
+            self.num_tatt_head = int(mode.split('_')[-2])
+            self.num_latt_head = int(mode.split('_')[-1])
+
+            self.down_layer = nn.Sequential(nn.LayerNorm(self.rep_dim), nn.Linear(self.rep_dim, self.inter_rep_dim))
+            self.time_tr = ResidualAttentionBlock(self.inter_rep_dim, self.num_tatt_head)
+            self.down_layer2 = nn.Sequential(nn.LayerNorm(self.inter_rep_dim), nn.Linear(self.inter_rep_dim, self.final_rep_dim))
+            self.time_tr2 = ResidualAttentionBlock(self.final_rep_dim, self.num_tatt_head)
+            self.layer_tr = ResidualAttentionBlock(self.final_rep_dim, self.num_latt_head)
+            self.mlp_layer = nn.Sequential(nn.LayerNorm(self.final_rep_dim), nn.Linear(self.final_rep_dim, self.label_dim))
+        if 'lw_third_intermediate_tr' in mode:
+            self.inter_rep_dim = int(mode.split('_')[-5])
+            self.second_rep_dim = int(mode.split('_')[-4])
+            self.final_rep_dim = int(mode.split('_')[-3])
+            self.num_tatt_head = int(mode.split('_')[-2])
+            self.num_latt_head = int(mode.split('_')[-1])
+
+            self.down_layer = nn.Sequential(nn.LayerNorm(self.rep_dim), nn.Linear(self.rep_dim, self.inter_rep_dim))
+            self.time_tr = ResidualAttentionBlock(self.inter_rep_dim, self.num_tatt_head)
+            self.down_layer2 = nn.Sequential(nn.LayerNorm(self.inter_rep_dim), nn.Linear(self.inter_rep_dim, self.second_rep_dim))
+            self.time_tr2 = ResidualAttentionBlock(self.second_rep_dim, self.num_tatt_head)
+            self.layer_tr = ResidualAttentionBlock(self.second_rep_dim, self.num_latt_head)
+            self.down_layer3 = nn.Sequential(nn.LayerNorm(self.second_rep_dim), nn.Linear(self.second_rep_dim, self.final_rep_dim))
+            self.time_tr3 = ResidualAttentionBlock(self.final_rep_dim, self.num_tatt_head)
+            self.mlp_layer = nn.Sequential(nn.LayerNorm(self.final_rep_dim), nn.Linear(self.final_rep_dim, self.label_dim))
 
     def forward(self, audio_rep):
         # audio_rep in shape (# batch size, #whisper_enc_layer, time length after (20x) pooling, whisper_enc_dim)
@@ -190,4 +250,67 @@ class TLTR(nn.Module):
             audio_rep = torch.mean(audio_rep, dim=1)  # [B, 1280]
             audio_rep = self.mlp_layer(audio_rep)
             return audio_rep
-
+        elif 'lw_double_direct_tr' in self.mode or 'lw_third_direct_tr' in self.mode:
+            B = audio_rep.shape[0]
+            audio_rep = self.down_layer(audio_rep)
+            audio_rep = audio_rep.reshape(B*self.n_layer, audio_rep.shape[2], audio_rep.shape[3])
+            audio_rep = self.time_tr(audio_rep)
+            audio_rep = torch.mean(audio_rep, dim=1)
+            audio_rep = audio_rep.reshape(B, self.n_layer, audio_rep.shape[1])
+            audio_rep = self.layer_tr(audio_rep)
+            audio_rep = torch.mean(audio_rep, dim=1)
+            audio_rep = self.mlp_layer(audio_rep)
+            return audio_rep
+        elif 'lw_double_down_tr' in self.mode:
+            B = audio_rep.shape[0]
+            audio_rep = self.down_layer(audio_rep)
+            audio_rep = self.down_layer2(audio_rep)
+            audio_rep = audio_rep.reshape(B*self.n_layer, audio_rep.shape[2], audio_rep.shape[3])
+            audio_rep = self.time_tr(audio_rep)
+            audio_rep = torch.mean(audio_rep, dim=1)
+            audio_rep = audio_rep.reshape(B, self.n_layer, audio_rep.shape[1])
+            audio_rep = self.layer_tr(audio_rep)
+            audio_rep = torch.mean(audio_rep, dim=1)
+            audio_rep = self.mlp_layer(audio_rep)
+            return audio_rep
+        elif 'lw_third_down_tr' in self.mode:
+            B = audio_rep.shape[0]
+            audio_rep = self.down_layer(audio_rep)
+            audio_rep = self.down_layer2(audio_rep)
+            audio_rep = self.down_layer3(audio_rep)
+            audio_rep = audio_rep.reshape(B*self.n_layer, audio_rep.shape[2], audio_rep.shape[3])
+            audio_rep = self.time_tr(audio_rep)
+            audio_rep = torch.mean(audio_rep, dim=1)
+            audio_rep = audio_rep.reshape(B, self.n_layer, audio_rep.shape[1])
+            audio_rep = self.layer_tr(audio_rep)
+            audio_rep = torch.mean(audio_rep, dim=1)
+            audio_rep = self.mlp_layer(audio_rep)
+            return audio_rep
+        elif 'lw_double_intermediate_tr' in self.mode:
+            B = audio_rep.shape[0]
+            audio_rep = self.down_layer(audio_rep)
+            audio_rep = audio_rep.reshape(B*self.n_layer, audio_rep.shape[2], audio_rep.shape[3])
+            audio_rep = self.time_tr(audio_rep)
+            audio_rep = self.down_layer2(audio_rep)
+            audio_rep = self.time_tr2(audio_rep)
+            audio_rep = torch.mean(audio_rep, dim=1)
+            audio_rep = audio_rep.reshape(B, self.n_layer, audio_rep.shape[1])
+            audio_rep = self.layer_tr(audio_rep)
+            audio_rep = torch.mean(audio_rep, dim=1)
+            audio_rep = self.mlp_layer(audio_rep)
+            return audio_rep
+        elif 'lw_third_intermediate_tr' in self.mode:
+            B = audio_rep.shape[0]
+            audio_rep = self.down_layer(audio_rep)
+            audio_rep = audio_rep.reshape(B*self.n_layer, audio_rep.shape[2], audio_rep.shape[3])
+            audio_rep = self.time_tr(audio_rep)
+            audio_rep = self.down_layer2(audio_rep)
+            audio_rep = self.time_tr2(audio_rep)
+            audio_rep = self.down_layer3(audio_rep)
+            audio_rep = self.time_tr3(audio_rep)
+            audio_rep = torch.mean(audio_rep, dim=1)
+            audio_rep = audio_rep.reshape(B, self.n_layer, audio_rep.shape[1])
+            audio_rep = self.layer_tr(audio_rep)
+            audio_rep = torch.mean(audio_rep, dim=1)
+            audio_rep = self.mlp_layer(audio_rep)
+            return audio_rep
