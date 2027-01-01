@@ -32,7 +32,7 @@ from prepare_data import mix_audio, resample_noise
 
 
 SAMPLE_RATE = 16_000
-EXPECTED_CLIPS = 40
+EXPECTED_CLIPS = 10
 EXPECTED_CLASSES = tuple(range(50))
 EXPECTED_SNRS = (-10.0, 20.0)
 CSV_FIELDS = (
@@ -330,8 +330,11 @@ def read_mixes(
             f"{path} must contain one mix for each clip/class/SNR; "
             f"incomplete groups: {incomplete[:5]}"
         )
-    if len(mixes) != EXPECTED_CLIPS * len(EXPECTED_CLASSES) * len(EXPECTED_SNRS):
-        raise ValueError(f"{path} must contain exactly 500 mix entries")
+    expected_mix_count = EXPECTED_CLIPS * len(EXPECTED_CLASSES) * len(EXPECTED_SNRS)
+    if len(mixes) != expected_mix_count:
+        raise ValueError(
+            f"{path} must contain exactly {expected_mix_count} mix entries"
+        )
     return mixes
 
 

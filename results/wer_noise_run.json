@@ -1,0 +1,52 @@
+{
+  "created_at": "2027-01-01T16:15:11.267343+00:00",
+  "processed_models": [
+    "large-v1"
+  ],
+  "device": "cuda",
+  "clip_manifest": "/kaggle/working/AML_project_whisper/results/clip_list.csv",
+  "mix_manifest": "/kaggle/working/AML_project_whisper/results/mix_list.csv",
+  "librispeech_root": "/kaggle/input/datasets/elenazen/librispeech/LibriSpeech/test-clean",
+  "esc50_audio_root": "/kaggle/input/datasets/elenazen/esc-50/ESC-50-master/audio",
+  "mix_seed": 42,
+  "decoding": {
+    "whisper": {
+      "language": "en",
+      "fp16": true,
+      "strip_leading_character": true
+    },
+    "ctc": {
+      "method": "greedy argmax then processor.batch_decode",
+      "language_model": false,
+      "sample_rate": 16000
+    },
+    "batch_size": 1,
+    "inference_mode": "torch.inference_mode for CTC; serial Whisper transcribe",
+    "audio": "mono 16 kHz; mixes generated in memory from manifest paths",
+    "mixing": "scripts.prepare_data.mix_audio and resample_noise; manifest noise selections and seeds",
+    "normalization": "jiwer.ToUpperCase then jiwer.RemovePunctuation",
+    "metric": "sum(editdistance.eval(hypothesis_words, reference_words)) / sum(reference_word_count)",
+    "summary": {
+      "large-v1": {
+        "clean_wer": 0.023809523809523808,
+        "noisy_wer_by_snr": {
+          "-10": 0.29928571428571427,
+          "20": 0.03428571428571429
+        },
+        "decoder": {
+          "whisper_version": "20250625",
+          "whisper_file": "/usr/local/lib/python3.13/dist-packages/whisper/__init__.py"
+        }
+      }
+    }
+  },
+  "versions": {
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2",
+    "jiwer": "4.0.0",
+    "editdistance": "0.8.1",
+    "numpy": "2.1.3"
+  },
+  "whisper_version": "20250625",
+  "whisper_file": "/usr/local/lib/python3.13/dist-packages/whisper/__init__.py"
+}

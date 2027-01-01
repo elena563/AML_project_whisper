@@ -19,28 +19,48 @@ The project addresses two questions:
 
 The reproduction is intentionally smaller than the paper. AudioSet, Whisper
 fine-tuning, and the full Librispeech evaluation are out of scope. Whisper
-`large-v1` is planned for ESC-50 probing and noise-robust WER(word exact rate), not fine-tuning.
-Large feature extraction and WER evaluation can run with `--device cuda`.
+`large-v1` is used for ESC-50 probing and noise-robust WER (word error rate),
+not fine-tuning. Large feature extraction and WER evaluation can run with
+`--device cuda`.
 
 ## Experiments
 
 | Experiment | Data | Models | Output tables |
 |---|---|---|---|
 | ESC-50 probing and classification | All 2000 ESC-50 clips, 5-fold CV | Whisper `tiny.en`, `base.en`, `small.en`, `large-v1`; comparison `wav2vec2-base-960h`, `wav2vec2-large-robust-ft-swbd-300h`, `hubert-large-ls960-ft`, `hubert-xlarge` (`hubert-xlarge-ls960-ft`) | `probing_layers.csv`, `heads_esc50.csv`, `per_class_f1.csv` |
-| Noise-robust WER | 5 Librispeech `test-clean` clips, clean + 50 ESC-50 noise classes at SNR -10 and +20 dB (250 mixes per SNR) | Whisper models including planned `large-v1`, plus CTC comparison models: wav2vec2 Base, wav2vec2 robust Large, HuBERT-Large and `hubert-xlarge` | `wer_noise.csv` |
+| Noise-robust WER | 10 Librispeech `test-clean` clips, clean + 50 ESC-50 noise classes at SNR -10 and +20 dB (500 mixes per SNR) | Whisper models including `large-v1`, plus CTC comparison models: wav2vec2 Base, wav2vec2 robust Large, HuBERT-Large and `hubert-xlarge` | `wer_noise.csv` |
 
-The Librispeech subset uses 5 clips instead of the upstream 40 to fit the CPU
-budget. Mixed audio is generated on the fly from the recorded seed and
-manifest; only manifests and result tables are stored in `results/`.
+The Librispeech subset uses 10 clips instead of the upstream 40 to fit the
+available budget. Mixed audio is generated on the fly from the recorded seed
+and manifest; only manifests and result tables are stored in `results/`.
 
 ## Repository layout
 
 ```text
-scripts/       data preparation, feature extraction, training, WER evaluation
-third_party/   vendored Whisper-AT code and upstream patch
-data/          datasets (ignored by git)
-features/      extracted features (ignored by git)
-results/       manifests and result tables
+scripts/
+  prepare_data.py          deterministic LibriSpeech clip and ESC-50 mix manifests
+  extract_features.py      Whisper encoder features for ESC-50
+  extract_features_ssl.py  wav2vec2/HuBERT features for ESC-50
+  train_esc50.py           layer-wise probing and TLTR classification heads
+  wer_noise.py             clean/noisy WER for Whisper and CTC models
+  smoke_test.py            quick check of feature extraction and TLTR forward
+results/
+  clip_list.csv            10 LibriSpeech test-clean clips and transcripts
+  mix_list.csv             1000 mixes (10 clips x 50 noise classes x 2 SNRs)
+  probing_layers.csv       per-model/fold/layer probing accuracy and class F1
+  heads_esc50.csv          per-model/mode/fold head accuracy and macro F1
+  per_class_f1.csv         per-model/mode/fold/class F1 for TLTR heads
+  wer_noise.csv            clean, aggregate and per-class WER for all models
+  train_esc50_run.json     optional last-run train/probing metadata
+  wer_noise_run.json       optional last-run WER metadata
+results.ipynb              figures and tables read only from results CSVs
+third_party/
+  whisper_at/              vendored upstream Whisper-AT source
+  whisper-at.patch         minimal patch applied to the vendored copy
+THIRD_PARTY.md             upstream provenance and license notes
+requirements.txt           Python dependencies
+data/                      datasets (ignored by git)
+features/                  extracted features and feature run metadata (ignored)
 ```
 
 ## Usage
@@ -52,14 +72,17 @@ Install dependencies and place the datasets under `data/`:
 
 ```powershell
 pip install -r requirements.txt
-python scripts/prepare_data.py
+python scripts/prepare_data.py --num-clips 10
 python scripts/extract_features.py --model tiny.en
-python scripts/extract_features_ssl.py --model wav2vec-base
+python scripts/extract_features.py --model base.en
+python scripts/extract_features.py --model small.en
 python scripts/extract_features.py --model large-v1 --device cuda
+python scripts/extract_features_ssl.py --model wav2vec-base
 python scripts/extract_features_ssl.py --model wav2vec-robust-large --device cuda
+python scripts/extract_features_ssl.py --model hubert-large --device cuda
 python scripts/extract_features_ssl.py --model hubert-xlarge --device cuda
 python scripts/train_esc50.py --task probing
-python scripts/train_esc50.py --task heads --models tiny.en --modes last_mlp
+python scripts/train_esc50.py --task heads --models tiny.en base.en small.en --modes last_mlp wa_mlp wa_tr_8 lw_tr_1_8 --device cuda
 python scripts/wer_noise.py --device cuda
 ```
 
@@ -111,13 +134,13 @@ and writes `results/wer_noise.csv` for the notebook to read.
 ## Differences from the paper
 
 - Models: Whisper `tiny.en`, `base.en`, `small.en` for the main experiments
-  and `large-v1` for probing and planned WER, not fine-tuning;
+  and `large-v1` for probing and WER, not fine-tuning;
   comparison models `facebook/wav2vec2-base-960h` and
   `facebook/wav2vec2-large-robust-ft-swbd-300h` and
   `facebook/hubert-large-ls960-ft` and `facebook/hubert-xlarge-ls960-ft` for
   CTC WER and ESC-50 probing. SSL model arguments use the aliases
   `wav2vec-base`, `wav2vec-robust-large`, `hubert-large`, and `hubert-xlarge`.
   All models share the same comparison, without size pairing;
-  parameter counts are reported in tables.
-- WER: 5 Librispeech clips instead of 40, SNR -10 and +20 dB only.
+  parameter counts are reported in tables when verified.
+- WER: 10 Librispeech clips instead of 40, SNR -10 and +20 dB only.
 - AudioSet is not reproduced; its numbers are cited from the paper.

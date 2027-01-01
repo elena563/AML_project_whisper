@@ -38,7 +38,7 @@ def parse_args() -> argparse.Namespace:
         default=REPO_ROOT / "results",
         help="Directory for clip_list.csv and mix_list.csv",
     )
-    parser.add_argument("--num-clips", type=int, default=40)
+    parser.add_argument("--num-clips", type=int, default=10)
     parser.add_argument(
         "--snrs",
         type=float,
