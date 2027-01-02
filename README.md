@@ -121,14 +121,14 @@ receives one temporally pooled representation per Whisper encoder layer.
 | Mode pattern | Projection and transformer stages |
 |---|---|
 | `lw_down_tr_<dim>_<time_heads>_<layer_heads>` | Project `rep_dim → dim`; then Temporal and Layer Transformers at `dim`. |
-| `lw_double_direct_tr_<dim>_<time_heads>_<layer_heads>` / `lw_third_direct_tr_<dim>_<time_heads>_<layer_heads>` | Directly project `rep_dim → dim`; then both transformers at `dim`. Use `dim=256` for double-direct or `dim=128` for third-direct. |
-| `lw_double_down_tr_<dim1>_<dim2>_<time_heads>_<layer_heads>` / `lw_third_down_tr_<dim1>_<dim2>_<dim3>_<time_heads>_<layer_heads>` | Apply the listed projections consecutively before the Temporal Transformer; both transformers use the final dimension. |
+| `lw_double_direct_tr_<dim>_<time_heads>_<layer_heads>` / `lw_triple_direct_tr_<dim>_<time_heads>_<layer_heads>` | Directly project `rep_dim → dim`; then both transformers at `dim`. Use `dim=256` for double-direct or `dim=128` for triple-direct. |
+| `lw_double_down_tr_<dim1>_<dim2>_<time_heads>_<layer_heads>` / `lw_triple_down_tr_<dim1>_<dim2>_<dim3>_<time_heads>_<layer_heads>` | Apply the listed projections consecutively before the Temporal Transformer; both transformers use the final dimension. |
 | `lw_double_intermediate_tr_<dim1>_<dim2>_<time_heads>_<layer_heads>` | Project to `dim1`, apply a Temporal Transformer, project to `dim2`, then apply a second Temporal Transformer. Pool time before the Layer Transformer. |
-| `lw_third_intermediate_tr_<dim1>_<dim2>_<dim3>_<time_heads>_<layer_heads>` | Project and apply a Temporal Transformer at each listed dimension in sequence; pool time only after the third, then apply the Layer Transformer. |
+| `lw_triple_intermediate_tr_<dim1>_<dim2>_<dim3>_<time_heads>_<layer_heads>` | Project and apply a Temporal Transformer at each listed dimension in sequence; pool time only after the third, then apply the Layer Transformer. |
 
 For example, the intermediate configurations
 `lw_double_intermediate_tr_512_256_1_8` and
-`lw_third_intermediate_tr_512_256_128_1_8` use temporal attention with one
+`lw_triple_intermediate_tr_512_256_128_1_8` use temporal attention with one
 head at each width and layer attention with eight heads. The final classifier
 maps the selected representation width to the task's `label_dim`.
 

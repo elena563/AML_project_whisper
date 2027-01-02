@@ -87,7 +87,7 @@ class TLTR(nn.Module):
             self.mlp_layer = nn.Sequential(nn.LayerNorm(self.inter_rep_dim), nn.Linear(self.inter_rep_dim, self.label_dim))
 
         # (proposed), tl-tr, weight average over layers, and apply a original rep_dim transformer
-        if 'lw_tr' in mode:
+        if mode.startswith('lw_tr_'):
             self.num_tatt_head = int(mode.split('_')[-2])
             self.num_latt_head = int(mode.split('_')[-1])
             self.time_tr = ResidualAttentionBlock(self.rep_dim, self.num_tatt_head)
@@ -160,7 +160,7 @@ class TLTR(nn.Module):
             self.time_tr = ResidualAttentionBlock(self.inter_rep_dim, self.num_tatt_head)
             self.down_layer2 = nn.Sequential(nn.LayerNorm(self.inter_rep_dim), nn.Linear(self.inter_rep_dim, self.second_rep_dim))
             self.time_tr2 = ResidualAttentionBlock(self.second_rep_dim, self.num_tatt_head)
-            self.layer_tr = ResidualAttentionBlock(self.second_rep_dim, self.num_latt_head)
+            self.layer_tr = ResidualAttentionBlock(self.final_rep_dim, self.num_latt_head)
             self.down_layer3 = nn.Sequential(nn.LayerNorm(self.second_rep_dim), nn.Linear(self.second_rep_dim, self.final_rep_dim))
             self.time_tr3 = ResidualAttentionBlock(self.final_rep_dim, self.num_tatt_head)
             self.mlp_layer = nn.Sequential(nn.LayerNorm(self.final_rep_dim), nn.Linear(self.final_rep_dim, self.label_dim))
@@ -227,7 +227,7 @@ class TLTR(nn.Module):
             return audio_rep
 
         # (proposed) tl-tr
-        elif 'lw_tr' in self.mode:
+        elif self.mode.startswith('lw_tr_'):
             B = audio_rep.shape[0]
             audio_rep = audio_rep.reshape(B*self.n_layer, audio_rep.shape[2], audio_rep.shape[3]) # [B*32, 25, 1280]
             audio_rep = self.time_tr(audio_rep) # [B*32, 25, 1280]
